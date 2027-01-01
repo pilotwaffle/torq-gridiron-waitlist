@@ -127,3 +127,11 @@ footer p { margin: 0; color: #e7e1d2; }
 @media (min-width: 800px) {
   .gameplay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+
+html { scroll-padding-top: 190px; }
+@media (min-width: 360px) {
+  html { scroll-padding-top: 160px; }
+}
+@media (min-width: 600px) {
+  html { scroll-padding-top: 86px; }
+}

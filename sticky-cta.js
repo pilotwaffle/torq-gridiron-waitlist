@@ -11,7 +11,7 @@
       bar.inert = true;
       return;
     }
-    var limit = window.innerHeight - bar.offsetHeight - 8;
+    var limit = window.innerHeight;
     var formTop = form.getBoundingClientRect().top;
     var footTop = footer.getBoundingClientRect().top;
     var covered = formTop < limit || footTop < limit;
@@ -20,6 +20,14 @@
     document.body.classList.toggle("has-sticky-cta", show);
     bar.inert = !show;
   }
+  var header = document.querySelector(".site-header");
+  function setHeaderOffset() {
+    if (header) document.documentElement.style.scrollPaddingTop = (header.offsetHeight + 8) + "px";
+  }
+  setHeaderOffset();
+  if (header && window.ResizeObserver) new ResizeObserver(setHeaderOffset).observe(header);
+  window.addEventListener("resize", setHeaderOffset);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHeaderOffset);
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
   if (small.addEventListener) small.addEventListener("change", update);

@@ -2,6 +2,10 @@ const form = document.getElementById("waitlist-form");
 const email = document.getElementById("email");
 const status = document.getElementById("form-status");
 const submit = document.getElementById("submit-button");
+const share = document.getElementById("share");
+const shareButton = document.getElementById("share-button");
+const shareStatus = document.getElementById("share-status");
+const submitLabel = submit.textContent;
 let pending = false;
 
 submit.disabled = false;
@@ -29,6 +33,7 @@ form.addEventListener("submit", async function (event) {
 
   pending = true;
   submit.disabled = true;
+  submit.textContent = "Joining...";
   status.textContent = "";
 
   try {
@@ -48,21 +53,46 @@ form.addEventListener("submit", async function (event) {
         }
       })
     });
+    if (response.status === 400) {
+      status.textContent = "That email address was not accepted. Please check it and try again.";
+      return;
+    }
     if (!response.ok) {
       throw new Error("Submission failed");
     }
     email.value = "";
-    status.textContent = "Thanks. We received your TORQ Gridiron waitlist request.";
+    share.hidden = false;
+    status.textContent = "You are on the list. We will email you when early access opens.";
   } catch (error) {
-    status.textContent = "Something went wrong. Please try again.";
+    status.textContent = "We could not add you just now. Please try again in a minute.";
   } finally {
     pending = false;
     submit.disabled = false;
+    submit.textContent = submitLabel;
   }
 });
 
 email.addEventListener("input", function () {
   if (!pending) {
     status.textContent = "";
+  }
+});
+
+shareButton.addEventListener("click", async function () {
+  const url = window.location.origin + "/";
+  shareStatus.textContent = "";
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "TORQ Gridiron", text: "Run a team against me in TORQ Gridiron.", url: url });
+    } catch (error) {
+      // The person closed the share sheet.
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    shareStatus.textContent = "Link copied.";
+  } catch (error) {
+    shareStatus.textContent = url;
   }
 });

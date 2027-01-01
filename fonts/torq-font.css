@@ -1,0 +1,27 @@
+/* Torq Font 1.100. Keep torq-font.woff2 in the same folder as this file. */
+@font-face {
+  font-family: "Torq Font";
+  src: url("torq-font.woff2") format("woff2");
+  font-weight: 100 900; /* one weight covers all, so bold headings are not faked */
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Headlines and short lines */
+.torq-font {
+  font-family: "Torq Font", Georgia, "Times New Roman", serif;
+  font-synthesis: none;
+  font-kerning: normal;
+  line-height: 1.05;
+}
+
+/* Split T, as in the badge */
+.torq-split {
+  font-feature-settings: "ss01" 1;
+}
+
+/* Type TORQ in capitals inside this to get the small logo */
+.torq-logo {
+  font-feature-settings: "dlig" 1;
+  letter-spacing: 0;
+}

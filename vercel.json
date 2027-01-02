@@ -18,6 +18,19 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "torq-gridiron-waitlist.vercel.app"
+        }
+      ],
+      "destination": "https://www.torqgridiron.com/$1",
+      "permanent": true
+    }
+  ],
   "git": {
     "deploymentEnabled": {
       "main": false

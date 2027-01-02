@@ -2,14 +2,18 @@
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { build } from "esbuild";
 
-const ASSETS = /\.(html|css|svg|png|jpg|webp|avif)$/;
+// Everything at the top level is published, except what only the build or GitHub needs.
+const NOT_PUBLISHED = new Set([
+  "api", "lib", "src", "test", "dist", "node_modules",
+  "build.mjs", "package.json", "package-lock.json", "vercel.json", "README.md"
+]);
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist");
 for (const name of await readdir(".")) {
-  if (ASSETS.test(name)) await cp(name, "dist/" + name);
+  if (name.startsWith(".") || NOT_PUBLISHED.has(name)) continue;
+  await cp(name, "dist/" + name, { recursive: true });
 }
-await cp("fonts", "dist/fonts", { recursive: true });
 
 await build({
   entryPoints: ["src/waitlist.js"],

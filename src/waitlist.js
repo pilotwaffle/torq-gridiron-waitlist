@@ -1,3 +1,5 @@
+import { initBotId } from "botid/client/core";
+
 const form = document.getElementById("waitlist-form");
 const email = document.getElementById("email");
 const status = document.getElementById("form-status");
@@ -8,17 +10,21 @@ const shareStatus = document.getElementById("share-status");
 const submitLabel = submit.textContent;
 let pending = false;
 
+// Vercel's bot check. It adds its proof to this one request and runs without a puzzle.
+initBotId({
+  protect: [{ path: "/api/join", method: "POST", advancedOptions: { checkLevel: "basic" } }]
+});
+
 submit.disabled = false;
 
-function pageUri() {
+function campaign() {
   const params = new URLSearchParams(window.location.search);
-  const kept = new URLSearchParams();
+  const kept = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (key) {
     const value = params.get(key);
-    if (value) kept.set(key, value);
+    if (value) kept[key] = value;
   });
-  const query = kept.toString();
-  return window.location.origin + window.location.pathname + (query ? "?" + query : "");
+  return kept;
 }
 
 form.addEventListener("submit", async function (event) {
@@ -37,24 +43,20 @@ form.addEventListener("submit", async function (event) {
   status.textContent = "";
 
   try {
-    const response = await fetch("https://api.hsforms.com/submissions/v3/integration/submit/247260486/fdd02e12-99ec-4d2b-a90d-49a4c14d0a01", {
+    const response = await fetch("/api/join", {
       method: "POST",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(20000),
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        fields: [
-          { objectTypeId: "0-1", name: "email", value: email.value }
-        ],
-        context: {
-          pageUri: pageUri(),
-          pageName: "TORQ Gridiron Waitlist"
-        }
-      })
+      body: JSON.stringify({ email: email.value, utm: campaign() })
     });
-    if (response.status === 400) {
+    if (response.status === 422) {
       status.textContent = "That email address was not accepted. Please check it and try again.";
+      return;
+    }
+    if (response.status === 403) {
+      status.textContent = "We could not check your browser. Turn off any ad blocker for this page, reload it and try again.";
       return;
     }
     if (!response.ok) {
@@ -62,7 +64,7 @@ form.addEventListener("submit", async function (event) {
     }
     email.value = "";
     share.hidden = false;
-    status.textContent = "You are on the list. We will email you when early access opens.";
+    status.textContent = "Almost there. Check your inbox and press the button in our email to confirm your spot. If you do not see it, look in spam.";
   } catch (error) {
     status.textContent = "We could not add you just now. Please try again in a minute.";
   } finally {

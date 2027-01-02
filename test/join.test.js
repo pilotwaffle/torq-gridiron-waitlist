@@ -14,7 +14,7 @@ function setup({ check, hubspot, env } = {}) {
       return hubspot ? hubspot() : Response.json({});
     },
     env: env || { HUBSPOT_FORM_ID: "private-form" },
-    log: { error: (...args) => logged.push(args.join(" ")) }
+    log: { error: (...args) => logged.push(args.join(" ")), warn: (...args) => logged.push(args.join(" ")) }
   });
   return { join, sent, logged };
 }
@@ -52,9 +52,10 @@ const blocked = {
 };
 for (const [name, headers] of Object.entries(blocked)) {
   test("blocked: " + name, async () => {
-    const { join, sent } = setup();
+    const { join, sent, logged } = setup();
     assert.equal((await join(post({ email: "fan@example.com" }, headers))).status, 403);
     assert.equal(sent.length, 0);
+    assert.match(logged[0], /^Signup blocked: /);
   });
 }
 

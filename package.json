@@ -1,0 +1,15 @@
+{
+  "name": "torq-gridiron-waitlist",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "botid": "1.5.17"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

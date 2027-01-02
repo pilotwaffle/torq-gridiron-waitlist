@@ -12,8 +12,8 @@ for (const name of await readdir(".")) {
 await cp("fonts", "dist/fonts", { recursive: true });
 
 await build({
-  entryPoints: ["src/waitlist.js"],
-  outfile: "dist/waitlist.js",
+  entryPoints: ["src/waitlist.js", "src/fake.js"],
+  outdir: "dist",
   bundle: true,
   minify: true,
   format: "iife",
